@@ -35,6 +35,49 @@ Python-парсер → JSON → Spring Batch → Elasticsearch → Kibana
 а не при старте приложения. Статьи сохраняются в индекс `habr-articles`.
 Kibana используется для просмотра публикаций и построения графиков.
 
+## Как открыть пример «ИИ» в Kibana
+
+Если пример уже импортирован и статьи загружены, откройте
+[дашборд «ИИ — публикационная активность на Хабре»](http://localhost:5601/app/dashboards#/view/eabd9c3e-3b96-514d-b047-1fe67b598d89).
+
+Для первого запуска нужны Docker Desktop и JDK 25. Готовая выборка
+[ИИ.json](processor/data/ИИ.json) лежит в репозитории, поэтому парсер
+для этого примера запускать не нужно.
+
+1. Запустите Docker Desktop. Откройте PowerShell в корне репозитория и поднимите
+   PostgreSQL, Elasticsearch и Kibana. Дождитесь завершения команды.
+
+   ```powershell
+   docker compose -f .\processor\docker-compose.yaml up -d --wait
+   ```
+
+2. В том же окне перейдите в папку процессора и запустите приложение с путём
+   к выборке «ИИ».
+
+   ```powershell
+   Set-Location .\processor
+   $env:APP_DIRECTORY_SOURCE_PATTERN = 'file:data/ИИ.json'
+   .\gradlew.bat bootRun
+   ```
+
+3. После сообщения `Started Application` оставьте приложение запущенным.
+   Во втором окне PowerShell выполните команду загрузки. Ожидаемый статус задачи —
+   `COMPLETED`.
+
+   ```powershell
+   Invoke-RestMethod -Method Post -Uri 'http://localhost:8080/api/jobs' -ContentType 'application/json' -Body '{"jobName":"articleJob"}'
+   ```
+
+4. Откройте [Kibana](http://localhost:5601) и перейдите в **Stack Management →
+   Saved Objects → Import**. Выберите файл
+   [dashboard-ai.ndjson](processor/kibana/dashboard-ai.ndjson) из папки
+   `processor/kibana`, затем откройте **Dashboards → ИИ — публикационная
+   активность на Хабре**.
+
+В готовой выборке 439 уникальных публикаций. Если в таблице видно меньше,
+проверьте диапазон дат справа вверху. Для всей выборки установите начало
+**27 ноября 2006 года**, конец — **сейчас**.
+
 ## Метрики исследования
 
 1. Количество уникальных статей по дням/неделям, по релевантным тегам
