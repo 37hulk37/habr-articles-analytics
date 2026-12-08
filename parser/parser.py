@@ -25,6 +25,7 @@ HEADERS = {
 def fetch_page(query: str, page: int, per_page: int = 20, timeout: int = 30, retries: int = 3) -> dict[str, Union[str, int]]:
     """Загружает одну страницу выдачи Хабра."""
     params = {
+        "queryType": "search",
         "query": query,
         "order": "relevance",
         "fl": "ru",
